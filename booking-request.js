@@ -28,7 +28,29 @@
       quickEmail.href = 'mailto:' + bookingEmail + '?subject=Travel%20quotation%20request&body=' + encodeURIComponent(message);
     }
   }
-  field('service').addEventListener('change', updateQuickLinks);
+  const schoolService = 'School trip / educational tour';
+  const adultCount = field('adults'), childCount = field('children');
+  const usualAdultMax = adultCount.max, usualChildMax = childCount.max;
+  const isSchoolTrip = () => field('service').value === schoolService;
+  const groupLabels = () => isSchoolTrip()
+    ? {adults: 'Accompanying adults', children: 'Estimated number of pupils'}
+    : {adults: 'Adults', children: 'Children'};
+  function updateGroupFields() {
+    const school = isSchoolTrip();
+    const names = groupLabels();
+    adultCount.max = school ? '' : usualAdultMax;
+    childCount.max = school ? '' : usualChildMax;
+    document.querySelector('#booking-adults-label').textContent = names.adults;
+    document.querySelector('#booking-children-label').textContent = names.children;
+    document.querySelector('#booking-group-instructions').textContent = school
+      ? 'Enter your estimated pupil count and the number of teachers or other accompanying adults.'
+      : 'Choose a service and enter the number of adults and children in your party.';
+  }
+  field('service').addEventListener('change', () => {
+    updateGroupFields();
+    updateQuickLinks();
+  });
+  updateGroupFields();
   field('trip').addEventListener('input', updateQuickLinks);
   updateQuickLinks();
   const today=new Date();const localDate=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');field('start').min=localDate;field('end').min=localDate;
@@ -37,7 +59,7 @@
   field('contact').addEventListener('input',()=>field('contact').setCustomValidity(''));
   function validate(index){
     error.textContent='';
-    if(index===0){field('end').setCustomValidity(field('start').value&&field('end').value&&field('end').value<field('start').value?'Please choose an end date on or after your start date.':'');}
+    if(index===0){updateGroupFields();field('end').setCustomValidity(field('start').value&&field('end').value&&field('end').value<field('start').value?'Please choose an end date on or after your start date.':'');}
     if(index===1){const v=field('contact').value.trim();const valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||/^\+?[\d\s().-]{7,25}$/.test(v)&&v.replace(/\D/g,'').length>=7;field('contact').setCustomValidity(valid?'':'Please enter a valid email address or phone number, including country code where possible.');}
     const invalid=[...panels[index].querySelectorAll('input,select,textarea')].find(el=>!el.checkValidity());
     if(invalid){error.textContent=invalid.validationMessage;invalid.reportValidity();invalid.focus();return false;}return true;
@@ -45,7 +67,7 @@
   const labels={service:'Service',trip:'Destination / trip',start:'Start date',end:'End date',adults:'Adults',children:'Children',comfort:'Travel style',budget:'Budget guide',route:'Pickup / flight / rooms',notes:'Other preferences',name:'Name',contact:'Contact',country:'Country',reply:'Preferred reply'};
   function data(){return Object.fromEntries(Object.keys(labels).map(k=>[k,field(k).value.trim()]));}
   let requestText='';
-  function review(){const values=data();const root=document.querySelector('#booking-review');root.replaceChildren();for(const [key,label]of Object.entries(labels)){const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=values[key]||(['start','end'].includes(key)?'Flexible / to discuss':'Not specified');row.append(dt,dd);root.append(row);}requestText='Hello Augur Tours, please prepare a travel quotation.\n\n'+Object.entries(labels).map(([k,l])=>l+': '+(values[k]||'To discuss')).join('\n')+'\n\nPlease confirm availability, inclusions, total price and booking conditions.';document.querySelector('#booking-send-whatsapp').href='https://wa.me/256779120189?text='+encodeURIComponent(requestText);document.querySelector('#booking-send-email').href='mailto:'+bookingEmail+'?subject='+encodeURIComponent('Travel quotation request — '+values.service)+'&body='+encodeURIComponent(requestText);}
+  function review(){const values=data();const reviewLabels={...labels,...groupLabels()};const root=document.querySelector('#booking-review');root.replaceChildren();for(const [key,label]of Object.entries(reviewLabels)){const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=values[key]||(['start','end'].includes(key)?'Flexible / to discuss':'Not specified');row.append(dt,dd);root.append(row);}requestText='Hello Augur Tours, please prepare a travel quotation.\n\n'+Object.entries(reviewLabels).map(([k,l])=>l+': '+(values[k]||'To discuss')).join('\n')+'\n\nPlease confirm availability, inclusions, total price and booking conditions.';document.querySelector('#booking-send-whatsapp').href='https://wa.me/256779120189?text='+encodeURIComponent(requestText);document.querySelector('#booking-send-email').href='mailto:'+bookingEmail+'?subject='+encodeURIComponent('Travel quotation request — '+values.service)+'&body='+encodeURIComponent(requestText);}
   function show(){panels.forEach((p,i)=>p.hidden=i!==step);steps.forEach((s,i)=>{if(i===step)s.setAttribute('aria-current','step');else s.removeAttribute('aria-current');});back.hidden=step===0;next.hidden=step===2;next.textContent=step===1?'Review my request →':'Continue →';error.textContent='';if(step===2)review();const legend=panels[step].querySelector('legend');legend.tabIndex=-1;legend.focus({preventScroll:true});document.querySelector('.booking-flow').scrollIntoView({behavior:'smooth',block:'start'});}
   form.addEventListener('submit',e=>{e.preventDefault();if(step<2&&validate(step)){step++;show();}});
   back.addEventListener('click',()=>{if(step>0){step--;show();}});
