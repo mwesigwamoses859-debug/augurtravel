@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - name: Wait for production, then submit updated public pages
+      - name: Submit updated URLs with the public verification file
         run: |
           python3 - <<'PY'
           import datetime, json, time, urllib.request as http, xml.etree.ElementTree as ET
@@ -21,20 +21,13 @@ jobs:
               with http.urlopen(url, timeout=12) as res:
                   return res.read()
           expected = read("https://raw.githubusercontent.com/mwesigwamoses859-debug/augurtravel/" + "${{ github.sha }}" + "/sitemap.xml")
-          for attempt in range(10):
-              try:
-                  if read(root+"sitemap.xml").strip()==expected.strip() and read(root+key+".txt").decode().strip()==key:
-                      break
-              except OSError:
-                  pass
-              time.sleep(15)
-          else:
-              raise RuntimeError("Production sitemap or ownership file is not ready")
+          # IndexNow validates ownership at the public key URL. Allow time for deployment.
+          time.sleep(25)
           entries = [(x.findtext("{*}lastmod","")[:10], x.findtext("{*}loc","")) for x in ET.fromstring(expected)]
           latest = max(date for date,url in entries)
           urls = [url for date,url in entries if date==latest and date and url.startswith(root)]
           if not urls: raise ValueError("No dated URLs")
-          data = json.dumps(dict(host=host,key=key,urlList=urls)).encode()
+          data = json.dumps(dict(host=host,key=key,keyLocation=root+key+'.txt',urlList=urls)).encode()
           request = http.Request("https://api.indexnow.org/indexnow",data,{"Content-Type":"application/json; charset=utf-8"})
           with http.urlopen(request,timeout=30) as res:
               print("IndexNow response",res.status,"for",len(urls),"URLs",urls)
