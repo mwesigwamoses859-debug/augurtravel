@@ -1,0 +1,41 @@
+name: Notify IndexNow of updated sitemap pages
+on:
+  push:
+    branches: [main]
+    paths: [sitemap.xml, .github/workflows/notify-indexnow.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Wait for production, then submit updated public pages
+        run: |
+          python3 - <<'PY'
+          import datetime, json, time, urllib.request as http, xml.etree.ElementTree as ET
+          host = "augurtravel.com"
+          key = "00636f44debe131fc753811c6c27a0c9"
+          root = "https://" + host + "/"
+          def read(url):
+              with http.urlopen(url, timeout=12) as res:
+                  return res.read()
+          expected = read("https://raw.githubusercontent.com/mwesigwamoses859-debug/augurtravel/" + "${{ github.sha }}" + "/sitemap.xml")
+          for attempt in range(10):
+              try:
+                  if read(root+"sitemap.xml").strip()==expected.strip() and read(root+key+".txt").decode().strip()==key:
+                      break
+              except OSError:
+                  pass
+              time.sleep(15)
+          else:
+              raise RuntimeError("Production sitemap or ownership file is not ready")
+          entries = [(x.findtext("{*}lastmod","")[:10], x.findtext("{*}loc","")) for x in ET.fromstring(expected)]
+          latest = max(date for date,url in entries)
+          urls = [url for date,url in entries if date==latest and date and url.startswith(root)]
+          if not urls: raise ValueError("No dated URLs")
+          data = json.dumps(dict(host=host,key=key,urlList=urls)).encode()
+          request = http.Request("https://api.indexnow.org/indexnow",data,{"Content-Type":"application/json; charset=utf-8"})
+          with http.urlopen(request,timeout=30) as res:
+              print("IndexNow response",res.status,"for",len(urls),"URLs",urls)
+          PY
