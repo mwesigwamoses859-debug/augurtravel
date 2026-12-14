@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /office
+Disallow: /api/augur
 Disallow: /customer
 Disallow: /customer.html
 Disallow: /enquiries
@@ -8,3 +10,4 @@ Disallow: /platform
 Disallow: /platform.html
 
 Sitemap: https://augurtravel.com/sitemap.xml
+
