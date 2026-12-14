@@ -13,7 +13,7 @@
   }
   const quickQuote = document.querySelector('#quick-quote-whatsapp');
   const quickEmail = document.querySelector('#quick-quote-email');
-  const bookingEmail = 'mwesigwamoses859@gmail.com';
+  const bookingEmail = 'mnakibuuka@augurtravel.com';
   function updateQuickLinks() {
     const subject = [field('service').value, field('trip').value.trim()].filter(Boolean).join(' — ');
     const message = subject
