@@ -28,3 +28,25 @@
     link?.addEventListener('click',e=>{if(!homeForm.reportValidity())e.preventDefault();});
   }
 })();
+
+/* Discourage casual copying of public editorial material. No tracking or keyboard traps. */
+(()=>{
+ if(!document.body||document.getElementById('augur-rights'))return;
+ const allowed='input,textarea,select,button,form,[contenteditable],a[href^="tel:"],a[href^="mailto:"],a[href*="wa.me"],address,footer,.contact-section,#refCode,#receipt,#booking-review,#answer,#cost,[data-copy-ok],code,pre,[role="status"]';
+ const style=document.createElement('style');style.id='augur-rights';
+ style.textContent='@media screen{main{user-select:none;-webkit-user-select:none} main img,main video{-webkit-user-drag:none;-webkit-touch-callout:none}main :is('+allowed+'),main :is('+allowed+') *{user-select:text;-webkit-user-select:text}}';
+ document.head.append(style);
+ const blocked=e=>e?.closest?.('main')&&!e.closest(allowed);
+ function guard(e){
+ const node=e.target;
+ if(e.type==='copy'){
+ const sel=window.getSelection();
+ if(!sel||sel.isCollapsed||node.closest?.(allowed)||document.activeElement?.matches('input,textarea,[contenteditable]'))return;
+ const start=sel.anchorNode?.nodeType===1?sel.anchorNode:sel.anchorNode?.parentElement;
+ if(blocked(start)||(!start?.closest?.(allowed)&&sel.rangeCount&&document.querySelector('main')&&sel.getRangeAt(0).intersectsNode(document.querySelector('main'))))e.preventDefault();
+ }else if(blocked(node)&&node.closest('img,video,p,h1,h2,h3,h4,blockquote,li,figcaption')&&(!node.closest('a')||node.closest('img,video')))e.preventDefault()
+ }
+ for(const type of ['copy','contextmenu','dragstart'])document.addEventListener(type,guard);
+ const footer=document.querySelector('footer');
+ if(footer){const notice=document.createElement('p');notice.textContent='Please ask Augur before reusing our photos or written guides. You are welcome to share a page link.';notice.style.cssText='font-size:13px;line-height:1.5;text-align:center;padding:12px 5%;margin:0;color:inherit';footer.append(notice)}
+})();
