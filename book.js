@@ -1,0 +1,42 @@
+(()=>{
+const venues=[["Lido Beach","Spennah Beach","Imperial Resort Beach","Imperial Botanical Beach","Aero Beach","White Sand Beach (Entebbe)","Anderita Beach","Kiwafu / Waterfront Beach","Peniel Beach","Sunset Beach Entebbe","Victoria Mall / Lakefront Pier Beach","Garuga Resort Beach","Country Lake Resort Garuga","Nyange Resort & Marina Beach (Bwerenga)","Lutembe Beach","Lake Victoria Serena Beach (Kigo)","One Love Beach (Busabala)","Speke Resort Munyonyo Marina & Beach","Munyonyo Commonwealth Waterfront","KK Beach (Ggaba)","Ggaba Lakeside Sand Beach","Miami Beach (Luzira / Port Bell)","Bunga Lakeside Beach","Nabinonya Resort Beach","Bulago Island Pineapple Bay Beach","Ngamba Island Sanctuary Beach","Koome Island Beach","Brovad Sands Beach (Bugala Island)","Victoria Forest Resort Beach (Lutoboka Bay)","Mirembe Resort Beach (Kalangala)","Pearl Gardens Beach (Kalangala)","Ssese Palm Beach Resort","Hornbill Camp Beach (Kalangala)","Philo Leisure Bay Beach (Lutoboka)","Tongolo Resort Beach (Jinja)","Jinja Sailing Club Waterfront","Masese Lakeside Beach (Jinja)","Source of the Nile River Beach","Bujagali Falls Riverbank Beach","Nile River Explorers Beach Camp","Lake Nabugabo Sand Beach","Nabugabo Holiday Centre Beach","Lake Bunyonyi Overland Beach","Lake Bunyonyi Arcadia Shore","Lake Albert Butiaba Sand Shore","Lake Edward / Katwe Waterfront"],["Kampala Serena Hotel & Gardens","Sheraton Kampala Hotel & Gardens","Speke Resort & Conference Centre Munyonyo","Kololo Independence Grounds","Mandela National Stadium (Namboole)","Lugogo Cricket Oval & UMA Showgrounds","Hamz Stadium (Nakivubo)","Uganda National Cultural Centre (National Theatre)","Ndere Cultural Centre (Ntinda)","Uganda Museum (Kamwokya)","Kasubi Royal Tombs (UNESCO Site)","Lubiri Palace (Mengo)","Bulange Mengo (Buganda Parliament)","Uganda National Mosque (Old Kampala)","Rubaga Cathedral Hill","Namirembe Cathedral Hill","Bahá'í Temple (Kikaya Hill)","Makerere University Main Campus & Freedom Square","Kyambogo University Grounds","Kabira Country Club (Bukoto)","Protea Hotel Kampala Skyz (Naguru)","Hotel Africana Convention Centre","Wonder World Amusement Park (Kansanga)","Georgina Gardens (Lubya Hill)","Mamba Point & Botanical Gardens","Freedom City Arena (Entebbe Rd)","Namugongo Martyrs Shrine","UWEC / Entebbe Wildlife Education Centre (Zoo)","Entebbe Botanical Gardens","Uganda Reptile Village (Abaita Ababiri)","Entebbe International Airport Observation Tour","Imperial Resort Beach Hotel Convention Hall","Lake Victoria Serena Golf Resort & Spa (Kigo)","Kavumba Recreation Centre (Wakiso)","Ssezibwa Falls Cultural & Nature Site (Mukono)","Mabira Central Forest Reserve & Griffin Falls","Ewaffe Cultural Village (Naggalama)","Kiwanda / Namilyango Grounds (Mukono)","Uganda Equator Monument (Kayabwe)","Mpanga Central Forest Reserve","Masaka Recreation Ground","Hotel Brovad Masaka & Gardens","Ziwa Rhino Sanctuary (Nakasongola)","Source of the River Nile Gardens (Jinja)","Itanda Falls Adventure Site (Jinja)","Nalubaale / Kiira Hydro Power Station (Jinja)","Kakira Sugar Works & Industrial Tour","Jinja Club Gardens & Golf Course","Kingfisher Safaris Resort (Jinja)","Sipi Falls (Kapchorwa)","Mount Elgon National Park (Mbale)","Mbale Municipal Stadium & Resort Gardens","Nyero Rock Paintings (Kumi)","Tororo Rock Heritage Trail","Soroti Flying School & Aviation Grounds","Igongo Cultural Centre & Museum (Mbarara)","Lake View Resort Hotel (Mbarara)","Kakyeka Stadium (Mbarara)","Lake Mburo National Park (Kiruhura)","Amabere ga Nyinamwiru Caves & Crater Lakes (Fort Portal)","Tooro Kingdom Karuzika Palace (Fort Portal)","Kibale National Park & Bigodi Wetland","Semuliki National Park & Sempaya Hot Springs","Buhinga Stadium (Fort Portal)","Queen Elizabeth National Park & Kazinga Channel","Kilembe Mines & Rwenzori Foothills (Kasese)","Lake Katwe Salt Mining Crater","Kabale Regional Museum & Kigezi Terraces","Bwindi Impenetrable National Park","Lake Bunyonyi Islands Excursion (Kabale)","Mparo Royal Tombs & Hoima Cultural Grounds","Murchison Falls National Park & Top of the Falls","Karuma Hydro Power Station Excursion","Ker Kwaro Acholi Cultural Palace (Gulu)","Pece War Memorial Stadium (Gulu)","Fort Patiko / Baker’s Fort (Gulu)","Kidepo Valley National Park (Kaabong)","Arua Hill & West Nile Cultural Grounds","Akii Bua Stadium & Lira Cultural Centre"]];
+const $=id=>document.getElementById(id),form=$('payment'),v=k=>form.elements.namedItem(k).value.trim(),today=new Date(Date.now()+10800000).toISOString().slice(0,10);
+form.elements.start.min=today;form.elements.paidOn.max=today;form.elements.paidOn.value=today;
+const type=new URLSearchParams(location.search).get('type');
+if(['school','standard','vip','individual'].includes(type))$('kind').value=type;
+function change(){
+ const school=v('kind')==='school';
+ $('schoolBlock').hidden=$('schoolBlock').disabled=!school;
+ $('venues').replaceChildren(...(v('kind')==='individual'?[]:venues[school?1:0]).map(x=>new Option(x,x)));
+ $('countTitle').textContent=school?'Number of student places':'Number of guests';
+ update()
+}
+function update(){
+ const n=Number(v('count')),k=v('kind'),rate={school:25000,standard:35000,vip:80000}[k];
+ $('estimate').textContent=rate&&n>0&&n<=500?'Guide price · UGX '+(rate*n).toLocaleString('en-US'):'Ask for your agreed price';
+ $('fee').textContent=k==='school'?'UGX 25,000 per student. The extra UGX 100,000 is for the whole group, once. Ask your organiser how it is shared.':rate?'UGX '+rate.toLocaleString('en-US')+' per guest.':'Confirm your individual quote with Augur.';
+ $('wa').href='https://wa.me/256789218570?text='+encodeURIComponent(['Hello Augur, please confirm availability, total and payment instructions.', $('kind').selectedOptions[0].textContent, v('trip'),v('start'),n+' place(s)'].filter(Boolean).join(' · '));
+}
+$('kind').onchange=()=>{form.elements.trip.value='';change()};change();form.oninput=update;
+const phone=s=>s.replace(/[\s()+-]/g,'').replace(/^0/,'256');
+async function post(data){
+ const r=await fetch('/api/augur',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(20000)});
+ if(!r.ok)throw Error(r.status===409?'This payment could not be registered. Check for an earlier submission or ask Augur. Do not pay again.':r.status===404?'No matching record. Check both entries.':r.status===400?'Check your phone, transaction ID, amount and dates.':'Request not confirmed. Contact Augur before trying again.');
+ return r.json()
+}
+let previous='',id='';
+form.onsubmit=async e=>{
+ e.preventDefault();if($('report').disabled)return;
+ const x=Object.fromEntries(new FormData(form));x.phone=phone(x.phone);x.transaction=x.transaction.trim().toUpperCase();x.amount=Number(x.amount);x.count=Number(x.count);
+ if(!/^256\d{9}$/.test(x.phone))return $('problem').textContent='Enter the Ugandan number used to pay, including 0 or +256.';
+ if(!/\d/.test(x.transaction))return $('problem').textContent='Check your transaction ID. It should include a digit.';
+ if(previous!==JSON.stringify(x)){previous=JSON.stringify(x);id='AUG-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()}
+ $('report').disabled=true;$('problem').textContent='Submitting…';
+ try{
+ const r=await post({...x,id,action:'submitPayment'});if(r.id!==id)throw Error();
+ $('code').textContent=id;$('lookup').elements.namedItem('id').value=id;form.reset();previous='';form.hidden=true;$('receipt').hidden=false;$('receipt').focus();
+ }catch(error){$('problem').textContent=(error.name==='Error'&&error.message?error.message:'Could not confirm receipt. Check status before retrying.')+' Reference '+id;$('report').disabled=false}
+};
+$('lookup').onsubmit=async e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));$('result').textContent='Checking…';
+ try{const r=await post({action:'paymentStatus',id:x.id.trim().toUpperCase(),phone:phone(x.phone)});$('result').textContent={Pending:'Pending · awaiting payment verification.',Approved:'Approved · payment verified by Augur.',Rejected:'Not approved. Contact Augur with your reference before making any further payment.'}[r.status]||'Contact Augur.'}catch(err){$('result').textContent=err.name==='Error'?err.message:'Could not check. Please retry.'}};
+})();

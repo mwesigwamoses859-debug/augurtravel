@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>School trips, beach parties and individual bookings | Augur Uganda</title><meta name="description" content="Confirm a Uganda trip with Augur, submit a mobile money transaction ID and check a booking’s review status."><link rel="canonical" href="https://augurtravel.com/book"><link rel="stylesheet" href="/mobile-book.css"></head>
+<body class="paypage"><header><a href="/"><img alt="" src="/assets/augur-logo.webp" width="42" height="42">Augur Tours</a><a href="#track">Check status ↓</a></header>
+<main><div class="lake"><small>UGANDA &nbsp; / &nbsp; BOOKING DESK</small><h1>Book your trip</h1><p>Confirm the trip on WhatsApp first. After paying, send your transaction ID here for review.</p></div>
+<form id="payment" method="post" autocomplete="off"><div class="steps"><section><h2>1 &nbsp; Choose your trip</h2>
+<label>Booking type<select name="kind" id="kind"><option value="school">School trip · parent or adult</option><option value="standard">Beach party · standard</option><option value="vip">Beach party · VIP</option><option value="individual">Other individual booking</option></select></label>
+<fieldset id="schoolBlock"><legend>School details</legend><label>School name<input name="school" maxlength="100" required></label><label>School group reference<input name="group" maxlength="70" required placeholder="From your school organiser"></label><p>Use the same group reference as other parents. Submit one payment per paying adult. Please leave out pupil names.</p></fieldset>
+<label>Destination or trip<input list="venues" name="trip" maxlength="180" required placeholder="Choose or type a venue"></label><datalist id="venues"></datalist>
+<label>Trip date<input name="start" type="date" required></label><label><span id="countTitle">Places covered</span><input type="number" name="count" inputmode="numeric" min="1" max="500" required value="1"></label>
+<div class="estimate"><strong id="estimate" aria-live="polite"></strong><p id="fee"></p></div>
+<p>Check availability, the final amount and the recipient with Augur on <b>0789 218 570</b> before paying. You can return here after payment.</p>
+<a target="_blank" rel="noopener noreferrer" class="bookbtn" id="wa" href="https://wa.me/256789218570">Confirm on WhatsApp ↗</a></section>
+<section><h2>2 &nbsp; Report your payment</h2><p>Use the transaction ID from your payment receipt. Never enter your PIN, one-time code or full SMS.</p>
+<label>Paying adult’s full name<input name="payer" maxlength="100" autocomplete="name" required></label>
+<label>Paying phone number<input name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="07XX XXX XXX" required></label>
+<label>Amount actually paid (UGX)<input name="amount" type="number" inputmode="numeric" min="1" max="1000000000" required></label>
+<label>Payment date<input name="paidOn" type="date" required></label>
+<label>Transaction ID<input name="transaction" maxlength="40" minlength="6" required pattern="[A-Za-z0-9]{6,40}" autocapitalize="characters" spellcheck="false" placeholder="Letters and numbers only"></label>
+<p>We store these details privately to match your payment. Approval requires a manual check. <a href="/privacy">Privacy</a></p>
+<button id="report" class="bookbtn">Submit for approval</button><p id="problem" role="alert"></p></section></div></form>
+<section id="receipt" hidden tabindex="-1" role="status"><small>AWAITING MANUAL REVIEW</small><h2>Payment details received</h2><p>Save your reference code. Your place is pending until Augur checks the money received.</p><strong id="code"></strong><p><a href="#track">Check status below</a> · <a href="/book">Another booking</a></p></section>
+<section id="track"><h2>Check your booking</h2><p>Enter the Augur reference you saved and the paying phone number. For help, <a href="https://wa.me/256789218570">contact Augur</a>.</p>
+<form id="lookup" method="post"><label>Booking reference<input name="id" placeholder="AUG-…" maxlength="20" required></label><label>Paying phone number<input name="phone" type="tel" maxlength="20" required></label><button class="bookbtn">Check status</button><p role="status" id="result"></p></form></section>
+<footer><a href="/booking-request">Need a quote first?</a> · <a href="/school-trips">School trips</a> · <a href="/">Augur home</a></footer></main><script src="/book.js"></script></body></html>
